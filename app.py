@@ -194,3 +194,41 @@ st.caption(
     "AI Crypto Monitor v1.0 | Simulasi | "
     "Sinyal bukan jaminan keuntungan."
 )
+
+if st.button("🔍 MULAI SCAN CRYPTO"):
+    st.info("Memulai pemindaian pasar crypto...")
+
+    try:
+        symbols = get_symbols()
+
+        st.write(f"Jumlah pasangan ditemukan: {len(symbols)}")
+
+        results = []
+
+        for symbol in symbols[:20]:
+            try:
+                df = get_candles(symbol, "15m")
+                result = analyze(df)
+
+                results.append({
+                    "Coin": symbol,
+                    "Sinyal": result["Sinyal"],
+                    "Harga": result["Harga"],
+                    "RSI": result["RSI"],
+                    "Skor": result["Skor"]
+                })
+
+            except Exception as error:
+                st.write(f"Gagal membaca {symbol}: {error}")
+
+        if results:
+            st.dataframe(
+                pd.DataFrame(results),
+                use_container_width=True
+            )
+        else:
+            st.warning("Belum ada data coin yang berhasil dibaca.")
+
+    except Exception as error:
+        st.error(f"Scanner error: {error}")
+
